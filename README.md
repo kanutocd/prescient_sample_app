@@ -20,13 +20,26 @@ An AI-powered chat application demonstrating the Prescient gem's capabilities wi
 - Node.js 18+
 
 ### Setup
+
+#### Option 1: Docker (Recommended)
 ```bash
-# Clone and install dependencies
+# Clone the repository
 git clone [repository-url]
 cd prescient_sample_app
+
+# Start with PostgreSQL + pgvector
+docker-compose up
+
+# Access the application
+open http://localhost:3000
+```
+
+#### Option 2: Local Development
+```bash
+# Install dependencies
 bundle install
 
-# Setup database and seed data
+# Setup database with pgvector (required)
 bin/rails db:setup
 
 # Start the application
@@ -64,6 +77,25 @@ brew install pgvector
 - **Services**: AI abstraction, provider monitoring, content generation, embeddings
 - **Testing**: Minitest with Shoulda matchers, system tests, 100% security scan
 - **Quality**: RuboCop styling, Brakeman security analysis
+
+## Docker Commands
+
+```bash
+# Development (with live code reloading)
+docker-compose up
+
+# Development with Ollama AI service
+docker-compose --profile ollama up
+
+# Production build
+docker-compose -f docker-compose.yml -f docker-compose.prod.yml up
+
+# Database only (for local Rails development)
+docker-compose up db
+
+# View logs
+docker-compose logs -f web
+```
 
 ## Development Commands
 

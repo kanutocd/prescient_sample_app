@@ -1,0 +1,95 @@
+# Production configuration for docker-compose
+# Usage: docker-compose -f docker-compose.yml -f docker-compose.prod.yml up
+
+version: "3.8"
+
+services:
+  # Production database with pgvector
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: prescient_sample_app_production
+      POSTGRES_USER: prescient_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_prod_data:/var/lib/postgresql/data
+      - ./docker/init-pgvector.sql:/docker-entrypoint-initdb.d/init-pgvector.sql
+    restart: unless-stopped
+    networks:
+      - prescient_network
+    # Don't expose port in production - only internal access
+
+  # Production Rails application
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      RAILS_ENV: production
+      DATABASE_URL: postgresql://prescient_user:${POSTGRES_PASSWORD}@db:5432/prescient_sample_app_production
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE}
+      RAILS_SERVE_STATIC_FILES: "true"
+      RAILS_LOG_TO_STDOUT: "true"
+      # AI Provider API Keys
+      HUGGINGFACE_API_KEY: ${HUGGINGFACE_API_KEY}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
+    ports:
+      - "80:80"
+    depends_on:
+      - db
+    restart: unless-stopped
+    networks:
+      - prescient_network
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+
+  # Production Ollama service (if using local AI)
+  ollama:
+    image: ollama/ollama:0.10.1
+    volumes:
+      - ollama_prod_data:/root/.ollama
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+    networks:
+      - prescient_network
+    profiles:
+      - ollama
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  # Reverse proxy (optional)
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "443:443"
+      - "80:80"
+    volumes:
+      - ./docker/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ssl_certs:/etc/ssl/certs:ro
+    depends_on:
+      - web
+    restart: unless-stopped
+    networks:
+      - prescient_network
+    profiles:
+      - nginx
+
+networks:
+  prescient_network:
+    driver: bridge
+
+volumes:
+  postgres_prod_data:
+  ollama_prod_data:
+  ssl_certs:

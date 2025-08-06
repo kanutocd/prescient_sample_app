@@ -36,27 +36,22 @@ brew install pgvector
 brew services restart postgresql
 ```
 
-### Docker Compose (Recommended for Development)
+### Docker Compose (Recommended)
 
-Update your `docker-compose.yml` to use a PostgreSQL image with pgvector:
+The PrescientChat project includes a complete Docker setup with pgvector:
 
-```yaml
-version: '3.8'
-services:
-  db:
-    image: ankane/pgvector:latest  # PostgreSQL with pgvector pre-installed
-    environment:
-      POSTGRES_DB: prescient_sample_app_development
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: password
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
+```bash
+# Start the full application with PostgreSQL + pgvector
+docker-compose up
 
-volumes:
-  postgres_data:
+# Or just the database for local Rails development  
+docker-compose up db
 ```
+
+The Docker setup uses `pgvector/pgvector:pg16` which includes:
+- PostgreSQL 16 with pgvector extension pre-installed
+- Automatic database initialization with pgvector enabled
+- Proper health checks and networking
 
 ## Enabling pgvector in the Application
 

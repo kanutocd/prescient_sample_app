@@ -1,0 +1,38 @@
+# Development overrides for docker-compose.yml
+# This file is automatically used by docker-compose for development
+
+version: '3.8'
+
+services:
+  # Development database settings
+  db:
+    environment:
+      POSTGRES_DB: prescient_sample_app_development
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"  # Expose on host for direct access
+
+  # Development Rails settings
+  web:
+    environment:
+      RAILS_ENV: development
+      DATABASE_URL: postgresql://postgres:password@db:5432/prescient_sample_app_development
+      RAILS_LOG_LEVEL: debug
+      RAILS_LOG_TO_STDOUT: "true"
+    volumes:
+      # Mount source code for live reloading
+      - .:/rails
+      - bundle_cache:/usr/local/bundle
+    command: >
+      bash -c "
+        bundle install &&
+        bin/rails db:prepare &&
+        bin/rails server -b 0.0.0.0 -p 3000"
+    ports:
+      - "3000:3000"  # Development server on port 3000
+    stdin_open: true
+    tty: true
+
+volumes:
+  bundle_cache:

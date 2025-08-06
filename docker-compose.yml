@@ -1,0 +1,75 @@
+version: "3.8"
+
+services:
+  # PostgreSQL with pgvector extension
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: prescient_sample_app_development
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/init-pgvector.sql:/docker-entrypoint-initdb.d/init-pgvector.sql
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U postgres -d prescient_sample_app_development",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - prescient_network
+
+  # Rails application (production-ready build)
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:80"
+    environment:
+      RAILS_ENV: production
+      DATABASE_URL: postgresql://postgres:password@db:5432/prescient_sample_app_development
+      SECRET_KEY_BASE: development_secret_key_base_replace_in_production
+      RAILS_SERVE_STATIC_FILES: "true"
+      RAILS_LOG_TO_STDOUT: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - prescient_network
+
+  # Optional: Ollama service for local AI provider
+  ollama:
+    image: ollama/ollama:0.10.1
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+    networks:
+      - prescient_network
+    profiles:
+      - ollama
+    command: >
+      bash -c "
+        ollama serve &
+        sleep 10 &&
+        ollama pull llama3.1:8b &&
+        ollama pull nomic-embed-text &&
+        wait"
+
+networks:
+  prescient_network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  ollama_data:
