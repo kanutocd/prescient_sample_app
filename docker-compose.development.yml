@@ -1,0 +1,22 @@
+services:
+  web:
+    environment:
+      RAILS_ENV: development
+      DATABASE_URL: postgresql://postgres:password@db:5432/prescient_sample_app_development
+      SECRET_KEY_BASE: development_secret_key_base_for_testing_only
+      RAILS_SERVE_STATIC_FILES: "true"
+      RAILS_LOG_TO_STDOUT: "true"
+    volumes:
+      - .:/rails
+      - bundle_cache:/usr/local/bundle
+    ports:
+      - "3002:3000"
+    command: >
+      bash -c "
+        chmod 664 /rails/log/development.log 2>/dev/null || touch /rails/log/development.log &&
+        bin/rails db:prepare &&
+        bin/rails server -b 0.0.0.0 -p 3000"
+    user: "1000:1000"
+
+volumes:
+  bundle_cache:

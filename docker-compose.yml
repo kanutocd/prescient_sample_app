@@ -1,5 +1,3 @@
-version: "3.8"
-
 services:
   # PostgreSQL with pgvector extension
   db:
@@ -32,16 +30,22 @@ services:
       context: .
       dockerfile: Dockerfile
     ports:
-      - "3000:80"
+      - "3001:80"
     environment:
       RAILS_ENV: production
       DATABASE_URL: postgresql://postgres:password@db:5432/prescient_sample_app_development
-      SECRET_KEY_BASE: development_secret_key_base_replace_in_production
+      SECRET_KEY_BASE: your_secret_key_base_here_replace_in_production
       RAILS_SERVE_STATIC_FILES: "true"
       RAILS_LOG_TO_STDOUT: "true"
+      RAILS_MASTER_KEY: ""
     depends_on:
       db:
         condition: service_healthy
+    volumes:
+      - ./.env:/rails/.env
+      - ./tmp/logs:/rails/logs
+      - ./config/master.key:/rails/config/master.key
+
     networks:
       - prescient_network
 

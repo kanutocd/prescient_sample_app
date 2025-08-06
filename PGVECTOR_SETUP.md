@@ -18,6 +18,7 @@ pgvector is a PostgreSQL extension that provides efficient vector storage and si
 ## Installation
 
 ### Ubuntu/Docker
+
 ```bash
 # Install pgvector extension
 sudo apt-get update
@@ -28,6 +29,7 @@ sudo apt-get install postgresql-15-pgvector
 ```
 
 ### macOS (Homebrew)
+
 ```bash
 # Install pgvector
 brew install pgvector
@@ -44,11 +46,12 @@ The PrescientChat project includes a complete Docker setup with pgvector:
 # Start the full application with PostgreSQL + pgvector
 docker-compose up
 
-# Or just the database for local Rails development  
+# Or just the database for local Rails development
 docker-compose up db
 ```
 
 The Docker setup uses `pgvector/pgvector:pg16` which includes:
+
 - PostgreSQL 16 with pgvector extension pre-installed
 - Automatic database initialization with pgvector enabled
 - Proper health checks and networking
@@ -58,6 +61,7 @@ The Docker setup uses `pgvector/pgvector:pg16` which includes:
 Once pgvector is installed on your PostgreSQL server:
 
 1. **Generate and run the pgvector migrations**:
+
    ```bash
    bin/rails generate migration EnablePgvectorExtension
    bin/rails generate migration AddVectorEmbeddingToDocuments
@@ -71,6 +75,7 @@ Once pgvector is installed on your PostgreSQL server:
 If you need to create the migrations manually, here are the commands:
 
 ### Enable pgvector Extension
+
 ```ruby
 # db/migrate/xxx_enable_pgvector_extension.rb
 class EnablePgvectorExtension < ActiveRecord::Migration[8.0]
@@ -81,16 +86,17 @@ end
 ```
 
 ### Add Vector Column to Documents
+
 ```ruby
 # db/migrate/xxx_add_vector_embedding_to_documents.rb
 class AddVectorEmbeddingToDocuments < ActiveRecord::Migration[8.0]
   def change
     # Remove old text-based embedding column
     remove_column :documents, :embedding, :text
-    
+
     # Add vector embedding column (1536 dimensions for most models)
     add_column :documents, :embedding, :vector, limit: 1536
-    
+
     # Add efficient similarity search index
     add_index :documents, :embedding, using: :ivfflat, opclass: :vector_cosine_ops
   end
@@ -137,14 +143,17 @@ doc.embedding.class
 ## Troubleshooting
 
 ### "Extension vector does not exist"
+
 - pgvector is not installed on your PostgreSQL server
 - Install pgvector extension using the instructions above
 
 ### "Could not open extension control file"
+
 - pgvector extension files are not in the correct location
 - Reinstall pgvector or check your PostgreSQL version compatibility
 
 ### Performance Issues
+
 - Make sure you have the proper indexes created
 - Consider adjusting the IVFFlat parameters for your dataset size
 - Monitor query plans with `EXPLAIN ANALYZE`
@@ -154,7 +163,7 @@ doc.embedding.class
 Once pgvector is set up:
 
 1. **Regenerate all embeddings**: `EmbeddingService.regenerate_all_embeddings`
-2. **Monitor performance**: Use `EXPLAIN ANALYZE` on similarity queries  
+2. **Monitor performance**: Use `EXPLAIN ANALYZE` on similarity queries
 3. **Tune indexes**: Adjust IVFFlat lists parameter based on dataset size
 4. **Consider HNSW**: For very large datasets, consider HNSW indexes
 

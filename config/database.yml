@@ -15,9 +15,7 @@
 default: &default
   adapter: postgresql
   encoding: unicode
-  port: 6543
-  host: localhost
-  username: postgres
+  url: <%= ENV.fetch("DATABASE_URL") %>
   # For details on connection pooling, see Rails configuration guide
   # https://guides.rubyonrails.org/configuring.html#database-pooling
   pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
@@ -25,7 +23,6 @@ default: &default
 
 development:
   <<: *default
-  database: prescient_sample_app_development
 
   # The specified database role being used to connect to PostgreSQL.
   # To create additional roles in PostgreSQL see `$ createuser --help`.
@@ -59,7 +56,6 @@ development:
 # Do not set this db to the same as development or production.
 test:
   <<: *default
-  database: prescient_sample_app_test
 
 # As with config/credentials.yml, you never want to store sensitive information,
 # like your database password, in your source code. If your source code is
@@ -84,16 +80,15 @@ test:
 production:
   primary: &primary_production
     <<: *default
-    database: prescient_sample_app_production
   cache:
     <<: *primary_production
-    database: prescient_sample_app_production_cache
+    # database: prescient_sample_app_production_cache
     migrations_paths: db/cache_migrate
   queue:
     <<: *primary_production
-    database: prescient_sample_app_production_queue
+    # database: prescient_sample_app_production_queue
     migrations_paths: db/queue_migrate
   cable:
     <<: *primary_production
-    database: prescient_sample_app_production_cable
+    # database: prescient_sample_app_production_cable
     migrations_paths: db/cable_migrate
