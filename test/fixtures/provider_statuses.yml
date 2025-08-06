@@ -1,0 +1,15 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  provider: MyString
+  status: MyString
+  response_time: 1.5
+  error_message: MyText
+  checked_at: 2025-08-06 10:04:28
+
+two:
+  provider: MyString
+  status: MyString
+  response_time: 1.5
+  error_message: MyText
+  checked_at: 2025-08-06 10:04:28

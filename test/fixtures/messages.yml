@@ -1,0 +1,19 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  chat_session: one
+  content: MyText
+  role: MyString
+  provider_used: MyString
+  model_used: MyString
+  response_time: 1.5
+  created_at: 2025-08-06 10:04:17
+
+two:
+  chat_session: two
+  content: MyText
+  role: MyString
+  provider_used: MyString
+  model_used: MyString
+  response_time: 1.5
+  created_at: 2025-08-06 10:04:17
