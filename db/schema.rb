@@ -10,15 +10,17 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_08_06_020428) do
+ActiveRecord::Schema[8.0].define(version: 2025_08_06_022232) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+  enable_extension "vector"
 
   create_table "chat_sessions", force: :cascade do |t|
     t.string "name"
     t.string "user_identifier", null: false
     t.datetime "started_at", null: false
     t.datetime "ended_at"
+    t.integer "messages_count", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["created_at"], name: "index_chat_sessions_on_created_at"
@@ -26,20 +28,9 @@ ActiveRecord::Schema[8.0].define(version: 2025_08_06_020428) do
     t.index ["user_identifier"], name: "index_chat_sessions_on_user_identifier"
   end
 
-  create_table "documents", force: :cascade do |t|
-    t.string "title", null: false
-    t.text "content", null: false
-    t.string "document_type", null: false
-    t.text "embedding"
-    t.json "metadata"
-    t.datetime "uploaded_at", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["created_at"], name: "index_documents_on_created_at"
-    t.index ["document_type"], name: "index_documents_on_document_type"
-    t.index ["title"], name: "index_documents_on_title"
-    t.index ["uploaded_at"], name: "index_documents_on_uploaded_at"
-  end
+# Could not dump table "documents" because of following StandardError
+#   Unknown type 'vector(1536)' for column 'embedding'
+
 
   create_table "messages", force: :cascade do |t|
     t.bigint "chat_session_id", null: false

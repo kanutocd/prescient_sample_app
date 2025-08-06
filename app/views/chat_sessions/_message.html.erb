@@ -1,0 +1,47 @@
+<div class="message <%= message.role %>" 
+     data-message-id="<%= message.id %>"
+     data-timestamp="<%= message.created_at.iso8601 %>">
+  
+  <div class="message-avatar">
+    <% if message.role == "user" %>
+      <div class="avatar user-avatar">👤</div>
+    <% elsif message.role == "assistant" %>
+      <div class="avatar ai-avatar">🤖</div>
+    <% else %>
+      <div class="avatar system-avatar">⚠️</div>
+    <% end %>
+  </div>
+  
+  <div class="message-content">
+    <div class="message-header">
+      <span class="message-role">
+        <%= message.role == "user" ? "You" : message.role == "assistant" ? "AI Assistant" : "System" %>
+      </span>
+      
+      <% if message.provider_used.present? %>
+        <span class="provider-badge <%= message.provider_used %>">
+          <%= message.provider_used.humanize %>
+        </span>
+      <% end %>
+      
+      <span class="message-time">
+        <%= time_ago_in_words(message.created_at) %> ago
+      </span>
+    </div>
+    
+    <div class="message-body">
+      <%= simple_format(message.content) %>
+    </div>
+    
+    <% if message.response_time&.positive? %>
+      <div class="message-meta">
+        <span class="response-time">
+          Response time: <%= number_with_precision(message.response_time, precision: 0) %>ms
+        </span>
+        <% if message.model_used.present? %>
+          <span class="model-used">Model: <%= message.model_used %></span>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>

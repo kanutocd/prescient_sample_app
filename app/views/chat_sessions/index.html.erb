@@ -1,0 +1,51 @@
+<div class="chat-container" data-controller="chat-interface">
+  <div class="chat-header">
+    <h1>PrescientChat</h1>
+    <div class="provider-selector" data-chat-interface-target="providerSelector">
+      <%= form_with url: "#", method: :post, local: false, data: { action: "change->chat-interface#selectProvider" } do |form| %>
+        <%= form.select :provider,
+            options_from_collection_for_select(@providers, :value, :label, :ollama),
+            { prompt: false },
+            { class: "provider-select", data: { chat_interface_target: "providerSelect" } } %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="chat-sessions-list">
+    <h3>Chat Sessions</h3>
+    <div class="sessions-container" data-chat-interface-target="sessionsList">
+      <% @chat_sessions.each do |session| %>
+        <%= render "session_item", session: session %>
+      <% end %>
+    </div>
+
+    <%= button_to "New Chat", chat_sessions_path,
+        method: :post,
+        params: {chat_session: {name: 'My name'}},
+        class: "btn btn-primary new-chat-btn",
+        data: { action: "click->chat-interface#createNewChat", remote: true } %>
+  </div>
+
+  <% if @current_session %>
+    <div class="chat-main">
+      <%= turbo_frame_tag "chat_session_#{@current_session.id}", src: chat_session_path(@current_session) do %>
+        <div class="loading-indicator">Loading chat...</div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="chat-welcome">
+      <h2>Welcome to PrescientChat</h2>
+      <p>Select a chat session or create a new one to start chatting with AI.</p>
+    </div>
+  <% end %>
+</div>
+
+<%= content_for :javascript do %>
+  <%= javascript_tag do %>
+    document.addEventListener('DOMContentLoaded', function() {
+      if (window.chatInterface) {
+        window.chatInterface.initialize();
+      }
+    });
+  <% end %>
+<% end %>

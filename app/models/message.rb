@@ -1,5 +1,5 @@
 class Message < ApplicationRecord
-  belongs_to :chat_session
+  belongs_to :chat_session, counter_cache: true
 
   validates :content, presence: true
   validates :role, presence: true, inclusion: { in: %w[user assistant system] }

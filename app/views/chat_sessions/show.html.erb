@@ -1,0 +1,82 @@
+<%= turbo_frame_tag "chat_session_#{@chat_session.id}", data: { controller: "chat-session" } do %>
+  <div class="chat-session-container"
+       data-chat-session-id="<%= @chat_session.id %>"
+       data-chat-session-target="container">
+
+    <div class="chat-session-header">
+      <h2><%= @chat_session.name || "Chat Session ##{@chat_session.id}" %></h2>
+      <div class="session-info">
+        <span class="message-count"><%= pluralize(@chat_session.messages_count, 'message') %></span>
+        <span class="created-date">Created <%= time_ago_in_words(@chat_session.created_at) %> ago</span>
+      </div>
+    </div>
+
+    <div class="messages-container"
+         data-chat-session-target="messagesContainer"
+         data-action="scroll->chat-session#handleScroll">
+
+      <%= turbo_stream_from "chat_session_#{@chat_session.id}" %>
+
+      <% if @has_more_messages %>
+        <div id="load_more_<%= @chat_session.id %>" class="load-more-container">
+          <%= link_to "Load More Messages",
+              load_more_chat_path(@chat_session, offset: 50),
+              class: "load-more-btn",
+              data: { turbo_method: :get } %>
+        </div>
+      <% end %>
+
+      <div class="messages-list"
+           data-chat-session-target="messagesList"
+           id="messages_list_<%= @chat_session.id %>">
+        <% @messages.reverse.each do |message| %>
+          <%= render "message", message: message %>
+        <% end %>
+      </div>
+
+      <div class="typing-indicator"
+           data-chat-session-target="typingIndicator"
+           style="display: none;">
+        <div class="typing-dots">
+          <span></span><span></span><span></span>
+        </div>
+        <span class="typing-text">AI is thinking...</span>
+      </div>
+    </div>
+
+    <div class="chat-input-container">
+      <div id="message_form_<%= @chat_session.id %>">
+        <%= form_with url: create_message_chat_session_path(@chat_session),
+            method: :post,
+            local: false,
+            data: {
+              controller: "chat-input",
+              action: "submit->chat-input#submitMessage",
+              chat_session_target: "messageForm"
+            },
+            class: "message-form" do |form| %>
+
+        <div class="input-group">
+          <%= form.text_area :content,
+              placeholder: "Type your message here...",
+              class: "message-input",
+              rows: 1,
+              data: {
+                chat_input_target: "messageInput",
+                action: "keydown->chat-input#handleKeyDown input->chat-input#handleInput"
+              } %>
+
+          <%= form.hidden_field :provider,
+              value: params[:provider] || :ollama,
+              data: { chat_input_target: "providerInput" } %>
+
+          <%= form.submit "Send",
+              class: "btn btn-primary send-btn",
+              data: { chat_input_target: "submitButton" },
+              disabled: true %>
+        </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+<% end %>

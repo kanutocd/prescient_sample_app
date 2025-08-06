@@ -1,0 +1,36 @@
+<%= turbo_stream.append "messages_list_#{@chat_session.id}" do %>
+  <%= render "message", message: @message %>
+<% end %>
+
+<%= turbo_stream.update "message_form_#{@chat_session.id}" do %>
+  <%= form_with url: create_message_chat_session_path(@chat_session),
+      method: :post,
+      local: false,
+      data: {
+        controller: "chat-input",
+        action: "submit->chat-input#submitMessage",
+        chat_session_target: "messageForm"
+      },
+      class: "message-form" do |form| %>
+
+    <div class="input-group">
+      <%= form.text_area :content,
+          placeholder: "Type your message here...",
+          class: "message-input",
+          rows: 1,
+          data: {
+            chat_input_target: "messageInput",
+            action: "keydown->chat-input#handleKeyDown input->chat-input#handleInput"
+          } %>
+
+      <%= form.hidden_field :provider,
+          value: params[:provider] || :ollama,
+          data: { chat_input_target: "providerInput" } %>
+
+      <%= form.submit "Send",
+          class: "btn btn-primary send-btn",
+          data: { chat_input_target: "submitButton" },
+          disabled: true %>
+    </div>
+  <% end %>
+<% end %>

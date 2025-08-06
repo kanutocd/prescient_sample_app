@@ -1,0 +1,115 @@
+<div class="providers-dashboard" data-controller="provider-monitor">
+  <div class="dashboard-header">
+    <h1>AI Provider Status Dashboard</h1>
+    <div class="dashboard-controls">
+      <%= button_to "Refresh All", providers_status_path, 
+          method: :get,
+          class: "btn btn-secondary",
+          data: { action: "click->provider-monitor#refreshStatus" } %>
+    </div>
+  </div>
+
+  <div class="system-health-summary">
+    <h2>System Health</h2>
+    <div class="health-metrics">
+      <div class="metric">
+        <span class="metric-label">Available Providers</span>
+        <span class="metric-value <%= @system_health[:available_count] > 0 ? 'healthy' : 'unhealthy' %>">
+          <%= @system_health[:available_count] %>/<%= @system_health[:total_count] %>
+        </span>
+      </div>
+      
+      <div class="metric">
+        <span class="metric-label">Overall Status</span>
+        <span class="metric-value <%= @system_health[:overall_status] %>">
+          <%= @system_health[:overall_status].humanize %>
+        </span>
+      </div>
+      
+      <div class="metric">
+        <span class="metric-label">Average Response Time</span>
+        <span class="metric-value">
+          <%= number_with_precision(@system_health[:avg_response_time] || 0, precision: 0) %>ms
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="providers-grid">
+    <% @providers.each do |provider| %>
+      <% status = @provider_status[provider] %>
+      <div class="provider-card <%= status&.status || 'unknown' %>" 
+           data-provider="<%= provider %>"
+           data-provider-monitor-target="providerCard">
+        
+        <div class="provider-header">
+          <h3><%= provider.to_s.humanize %></h3>
+          <div class="status-indicator <%= status&.status || 'unknown' %>"
+               data-provider-monitor-target="statusIndicator">
+            <%= (status&.status || 'unknown').humanize %>
+          </div>
+        </div>
+        
+        <div class="provider-metrics">
+          <% if status %>
+            <div class="metric">
+              <span>Response Time</span>
+              <span><%= number_with_precision(status.response_time, precision: 0) %>ms</span>
+            </div>
+            
+            <div class="metric">
+              <span>Last Check</span>
+              <span><%= time_ago_in_words(status.checked_at) %> ago</span>
+            </div>
+            
+            <% if status.error_message.present? %>
+              <div class="error-message">
+                <%= status.error_message %>
+              </div>
+            <% end %>
+          <% else %>
+            <div class="no-data">No status data available</div>
+          <% end %>
+        </div>
+        
+        <div class="provider-actions">
+          <%= button_to "Check Now", providers_check_path, 
+              params: { provider: provider },
+              method: :post,
+              class: "btn btn-sm btn-outline",
+              data: { 
+                action: "click->provider-monitor#checkProvider",
+                provider: provider
+              } %>
+        </div>
+        
+        <div class="status-history">
+          <h4>Recent History</h4>
+          <div class="history-timeline">
+            <% (@status_history[provider] || []).each do |history_item| %>
+              <div class="history-item <%= history_item.status %>">
+                <span class="history-time">
+                  <%= time_ago_in_words(history_item.checked_at) %>
+                </span>
+                <span class="history-status <%= history_item.status %>">
+                  <%= history_item.status.humanize %>
+                </span>
+                <% if history_item.response_time.positive? %>
+                  <span class="history-response-time">
+                    <%= number_with_precision(history_item.response_time, precision: 0) %>ms
+                  </span>
+                <% end %>
+              </div>
+            <% end %>
+            
+            <% if (@status_history[provider] || []).empty? %>
+              <div class="no-history">No history available</div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<%= turbo_stream_from "provider_status" %>

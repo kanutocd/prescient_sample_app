@@ -1,0 +1,39 @@
+<%= turbo_stream.update "provider_status_dashboard" do %>
+  <div class="providers-grid">
+    <% @providers.each do |provider| %>
+      <% status = @provider_status[provider] %>
+      <div class="provider-card <%= status&.status || 'unknown' %>" 
+           data-provider="<%= provider %>">
+        
+        <div class="provider-header">
+          <h3><%= provider.to_s.humanize %></h3>
+          <div class="status-indicator <%= status&.status || 'unknown' %>">
+            <%= (status&.status || 'unknown').humanize %>
+          </div>
+        </div>
+        
+        <div class="provider-metrics">
+          <% if status %>
+            <div class="metric">
+              <span>Response Time</span>
+              <span><%= number_with_precision(status.response_time, precision: 0) %>ms</span>
+            </div>
+            
+            <div class="metric">
+              <span>Last Check</span>
+              <span><%= time_ago_in_words(status.checked_at) %> ago</span>
+            </div>
+            
+            <% if status.error_message.present? %>
+              <div class="error-message">
+                <%= status.error_message %>
+              </div>
+            <% end %>
+          <% else %>
+            <div class="no-data">No status data available</div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% end %>

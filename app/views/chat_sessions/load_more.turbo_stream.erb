@@ -1,0 +1,16 @@
+<%= turbo_stream.prepend "messages_list_#{@chat_session.id}" do %>
+  <% @messages.reverse.each do |message| %>
+    <%= render "message", message: message %>
+  <% end %>
+<% end %>
+
+<% if @has_more_messages %>
+  <%= turbo_stream.update "load_more_#{@chat_session.id}" do %>
+    <%= link_to "Load More Messages", 
+        load_more_chat_path(@chat_session, offset: params[:offset].to_i + 20),
+        class: "load-more-btn",
+        data: { turbo_method: :get } %>
+  <% end %>
+<% else %>
+  <%= turbo_stream.remove "load_more_#{@chat_session.id}" %>
+<% end %>

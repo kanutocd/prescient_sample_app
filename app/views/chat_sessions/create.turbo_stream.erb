@@ -1,0 +1,9 @@
+<%= turbo_stream.prepend "sessions_container" do %>
+  <%= render "session_item", session: @chat_session %>
+<% end %>
+
+<%= turbo_stream.update "chat_main" do %>
+  <%= turbo_frame_tag "chat_session_#{@chat_session.id}", src: chat_path(@chat_session) do %>
+    <div class="loading-indicator">Loading new chat...</div>
+  <% end %>
+<% end %>

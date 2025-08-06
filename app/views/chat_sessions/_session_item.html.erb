@@ -1,0 +1,29 @@
+<div class="session-item <%= 'active' if defined?(@current_session) && @current_session&.id == session.id %>"
+     data-session-id="<%= session.id %>">
+
+  <%= link_to chat_session_path(session),
+      class: "session-link",
+      data: { turbo_frame: "chat_session_#{session.id}" } do %>
+
+    <div class="session-info">
+      <h4 class="session-title">
+        <%= truncate(session.name || "Chat ##{session.id}", length: 30) %>
+      </h4>
+
+      <div class="session-meta">
+        <span class="message-count">
+          <%= pluralize(session.messages_count, 'msg') %>
+        </span>
+        <span class="last-activity">
+          <%= time_ago_in_words(session.updated_at) %>
+        </span>
+      </div>
+
+      <% if session.messages.last %>
+        <div class="last-message">
+          <%= truncate(session.messages.last.content, length: 50) %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>

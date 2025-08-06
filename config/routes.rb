@@ -9,6 +9,21 @@ Rails.application.routes.draw do
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
-  # Defines the root path route ("/")
-  # root "posts#index"
+  # Chat application routes
+  root "chat_sessions#index"
+
+  resources :chat_sessions, only: %i[index show create] do
+    member do
+      post :create_message
+      get :load_more
+    end
+  end
+
+  # Provider monitoring
+  get "providers" => "providers#index"
+  get "providers/status" => "providers#status"
+  post "providers/check" => "providers#check"
+
+  # WebSocket cable
+  mount ActionCable.server => "/cable"
 end
