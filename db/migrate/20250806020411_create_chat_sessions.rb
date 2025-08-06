@@ -5,6 +5,7 @@ class CreateChatSessions < ActiveRecord::Migration[8.0]
       t.string :user_identifier, null: false
       t.datetime :started_at, null: false
       t.datetime :ended_at
+      t.integer :messages_count, default: 0, null: false
 
       t.timestamps
     end
