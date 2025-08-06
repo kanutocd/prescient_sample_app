@@ -34,3 +34,4 @@
 /config/master.key
 /.vscode/
 /.history/
+/.kamal/secrets

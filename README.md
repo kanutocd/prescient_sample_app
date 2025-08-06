@@ -1,24 +1,112 @@
-# README
+# PrescientChat - AI-Powered Rails 8 Showcase
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+An AI-powered chat application demonstrating the Prescient gem's capabilities with provider fallback mechanisms, built with Rails 8 and modern web technologies.
 
-Things you may want to cover:
+## Features
 
-* Ruby version
+- **Multi-Provider AI Chat**: Seamless switching between Ollama (local), HuggingFace, and Anthropic
+- **Smart Fallbacks**: Automatic provider failover for reliability
+- **Document Embeddings**: Semantic search with pgvector support
+- **Content Generation**: Blog posts, code explanations, technical docs
+- **Real-time Monitoring**: Provider health tracking and performance metrics
+- **Modern Rails 8**: Turbo, Stimulus, SolidCache, SolidQueue
 
-* System dependencies
+## Quick Start
 
-* Configuration
+### Prerequisites
+- Ruby 3.3+
+- Rails 8.0+
+- PostgreSQL 14+
+- Node.js 18+
 
-* Database creation
+### Setup
+```bash
+# Clone and install dependencies
+git clone [repository-url]
+cd prescient_sample_app
+bundle install
 
-* Database initialization
+# Setup database and seed data
+bin/rails db:setup
 
-* How to run the test suite
+# Start the application
+bin/rails server
+```
 
-* Services (job queues, cache servers, search engines, etc.)
+### Environment Configuration
+```bash
+# Copy environment template
+cp .env.example .env
 
-* Deployment instructions
+# Edit .env with your API keys
+# - HUGGINGFACE_API_KEY=your_key_here  
+# - ANTHROPIC_API_KEY=your_key_here
+# - Ollama runs locally (no API key needed)
+```
 
-* ...
+## Vector Embeddings (Required)
+
+pgvector is **required** for semantic search functionality:
+
+```bash
+# Ubuntu/Docker
+sudo apt-get install postgresql-14-pgvector
+
+# macOS  
+brew install pgvector
+```
+
+**Note**: pgvector is mandatory - the application will not work without it. See [PGVECTOR_SETUP.md](PGVECTOR_SETUP.md) for detailed setup instructions.
+
+## Architecture
+
+- **Models**: Chat sessions, messages, documents, provider status tracking
+- **Services**: AI abstraction, provider monitoring, content generation, embeddings
+- **Testing**: Minitest with Shoulda matchers, system tests, 100% security scan
+- **Quality**: RuboCop styling, Brakeman security analysis
+
+## Development Commands
+
+```bash
+# Run tests
+bin/rails test
+
+# Code quality checks  
+bundle exec rubocop
+bundle exec brakeman
+
+# Generate sample data
+bin/rails db:seed
+
+# Provider health check
+bin/rails runner "puts ProviderMonitor.system_health_summary"
+```
+
+## Project Structure
+
+This is **Phase 1** of the PrescientChat project implementation. See [RAILS_SHOWCASE_PROJECT_PLAN.md](RAILS_SHOWCASE_PROJECT_PLAN.md) for the complete roadmap including:
+
+- Phase 2: Real-time chat interface with Turbo/Stimulus  
+- Phase 3: Advanced content generation and semantic search
+- Phase 4: Production deployment with Docker
+
+## Technology Stack
+
+- **Backend**: Ruby on Rails 8.0.2
+- **Database**: PostgreSQL with optional pgvector extension
+- **Caching**: SolidCache (database-backed)
+- **Jobs**: SolidQueue (database-backed) 
+- **AI**: Prescient gem with multi-provider support
+- **Frontend**: Turbo, Stimulus, Importmap (modern Rails defaults)
+- **Testing**: Minitest, Capybara, Selenium WebDriver
+
+## Contributing
+
+1. Follow Rails conventions and existing code patterns
+2. Run tests and quality checks before committing
+3. Update documentation for significant changes
+4. Ensure provider fallbacks are working properly
+
+## License
+
+This is a demonstration project showcasing Rails 8 and AI integration patterns.

@@ -43,6 +43,9 @@ gem "thruster", require: false
 # AI provider abstraction with fallback mechanisms
 gem "prescient"
 
+# PostgreSQL vector extension for embeddings
+gem "pgvector"
+
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"

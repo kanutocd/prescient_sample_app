@@ -203,6 +203,7 @@ GEM
     pg (1.6.1-aarch64-linux-musl)
     pg (1.6.1-x86_64-linux)
     pg (1.6.1-x86_64-linux-musl)
+    pgvector (0.3.2)
     pp (0.6.2)
       prettyprint
     prescient (0.2.0)
@@ -384,6 +385,7 @@ DEPENDENCIES
   kamal
   mocha
   pg (~> 1.1)
+  pgvector
   prescient
   propshaft
   puma (>= 5.0)

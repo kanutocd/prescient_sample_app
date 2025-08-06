@@ -15,10 +15,27 @@ class Document < ApplicationRecord
   end
 
   def embedding_vector
-    return nil unless has_embedding?
-    JSON.parse(embedding)
-  rescue JSON::ParserError
-    nil
+    embedding
+  end
+
+  # Find similar documents using pgvector cosine distance
+  def self.similar_to(query_embedding, limit: 5)
+    return none if query_embedding.blank?
+    
+    where.not(embedding: nil)
+         .order(Arel.sql("embedding <=> '#{query_embedding}'"))
+         .limit(limit)
+  end
+
+  # Find similar documents with similarity scores
+  def self.similar_to_with_distance(query_embedding, limit: 5, max_distance: 1.0)
+    return none if query_embedding.blank?
+    
+    select("*, (embedding <=> '#{query_embedding}') as distance")
+      .where.not(embedding: nil)
+      .where("embedding <=> ? < ?", query_embedding, max_distance)
+      .order(Arel.sql("embedding <=> '#{query_embedding}'"))
+      .limit(limit)
   end
 
   def content_preview(length: 200)

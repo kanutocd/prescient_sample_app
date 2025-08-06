@@ -17,8 +17,8 @@ class EmbeddingService
       return result
     end
 
-    # Store embedding as JSON string
-    document.update!(embedding: result[:embedding].to_json)
+    # Store embedding as pgvector
+    document.update!(embedding: result[:embedding])
 
     {
       success: true,
@@ -55,35 +55,35 @@ class EmbeddingService
     { error: e.message }
   end
 
-  def find_similar_documents(query_text, limit: 5)
+  def find_similar_documents(query_text, limit: 5, max_distance: 0.8)
     query_embedding_result = generate_embedding_for_text(query_text)
     return query_embedding_result if query_embedding_result[:error]
 
     query_embedding = query_embedding_result[:embedding]
-    documents_with_embeddings = Document.where.not(embedding: nil)
+    
+    # Use pgvector for efficient similarity search
+    similar_docs = Document.similar_to_with_distance(
+      query_embedding, 
+      limit: limit, 
+      max_distance: max_distance
+    )
 
-    similarities = documents_with_embeddings.map do |doc|
-      doc_embedding = doc.embedding_vector
-      next if doc_embedding.nil?
-
-      similarity = cosine_similarity(query_embedding, doc_embedding)
+    results = similar_docs.map do |doc|
       {
         document: doc,
-        similarity: similarity,
+        distance: doc.respond_to?(:distance) ? doc.distance.to_f : nil,
+        similarity: doc.respond_to?(:distance) ? (1.0 - doc.distance.to_f) : nil,
         title: doc.title,
         content_preview: doc.content_preview
       }
-    end.compact
-
-    # Sort by similarity (highest first) and limit results
-    top_similar = similarities.sort_by { |s| -s[:similarity] }.first(limit)
+    end
 
     {
       query: query_text,
       provider_used: query_embedding_result[:provider_used],
       model_used: query_embedding_result[:model_used],
       response_time: query_embedding_result[:response_time],
-      results: top_similar
+      results: results
     }
   rescue StandardError => e
     Rails.logger.error "Error finding similar documents: #{e.message}"
@@ -118,20 +118,5 @@ class EmbeddingService
     documents = Document.all
     service = new
     service.batch_generate_embeddings(documents)
-  end
-
-  private
-
-  def cosine_similarity(vec_a, vec_b)
-    return 0.0 if vec_a.nil? || vec_b.nil? || vec_a.empty? || vec_b.empty?
-    return 0.0 if vec_a.length != vec_b.length
-
-    dot_product = vec_a.zip(vec_b).sum { |a, b| a * b }
-    magnitude_a = Math.sqrt(vec_a.sum { |a| a * a })
-    magnitude_b = Math.sqrt(vec_b.sum { |b| b * b })
-
-    return 0.0 if magnitude_a == 0.0 || magnitude_b == 0.0
-
-    dot_product / (magnitude_a * magnitude_b)
   end
 end
